@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CortexQuizzes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importing Inter and Anton (Impact-style) for a guaranteed bold look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Anton&display=swap" rel="stylesheet">
+    <style>
+        /* Define CSS Variables for Theming */
+        :root {
+            /* Dark Mode Defaults */
+            --bg-body: #1a202c;
+            --bg-card: #2d3748;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --bg-button-back: #2d3748;
+            --text-button-back: #a0aec0;
+            --bg-button-back-hover: #4a5568;
+            --text-button-back-hover: #cbd5e0;
+            --brightness: 1; /* Default brightness */
+        }
+
+        .light-mode {
+            --bg-body: #f7fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --bg-button-back: #edf2f7;
+            --text-button-back: #2d3748;
+            --bg-button-back-hover: #e2e8f0;
+            --text-button-back-hover: #1a202c;
+        }
+
+        /* Custom font style for IMPACT, using Anton as a robust alternative */
+        .font-impact {
+            font-family: 'Anton', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            letter-spacing: 0.05em;
+            /* Ensure the text is uppercase as Anton is an all-caps font */
+            text-transform: uppercase; 
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; 
+            padding: 3rem; 
+            transition: background-color 0.3s ease;
+            /* Apply brightness filter */
+            filter: brightness(var(--brightness)); 
+        }
+
+        .main-layout {
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+            gap: 2rem;
+            width: 100%;
+            max-width: 72rem; 
+            transition: all 0.3s ease-in-out;
+            min-height: 80vh; 
+            position: relative; /* For positioning the settings icon */
+        }
+        
+        @media (max-width: 768px) {
+            .main-layout {
+                align-items: center;
+                min-height: 100vh; 
+            }
+        }
+
+        /* Settings Icon Positioning */
+        .settings-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 3rem;
+            height: 3rem;
+            cursor: pointer;
+            z-index: 20;
+            background-color: var(--bg-card);
+            color: #ffda79; /* Use a distinct color for the star/settings icon */
+            padding: 0.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .settings-icon:hover {
+            transform: scale(1.05);
+            background-color: var(--bg-button-back-hover);
+            color: #ffeaa7;
+        }
+
+        .back-button-container {
+            flex: 1;
+            max-width: 15rem;
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-button-back);
+            border: none;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 1rem 1.5rem;
+            color: var(--text-button-back);
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+            width: 100%;
+        }
+
+        .back-button:hover {
+            color: var(--text-button-back-hover);
+            background-color: var(--bg-button-back-hover);
+        }
+
+        .quiz-card {
+            background-color: var(--bg-card);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 3rem; 
+            width: 100%;
+            max-width: 36rem; 
+            min-height: 28rem; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 90%;
+            max-width: 24rem;
+            color: var(--text-primary);
+        }
+
+        /* Custom smooth range slider styling */
+        .smooth-range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #4a5568;
+            border-radius: 4px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .light-mode .smooth-range-slider {
+            background: #cbd5e0;
+        }
+
+        /* Thumb style */
+        .smooth-range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #38bdf8; /* Cyan thumb */
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .smooth-range-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #38bdf8;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            border: none;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        .smooth-range-slider::-webkit-slider-thumb:hover,
+        .smooth-range-slider::-moz-range-thumb:hover {
+            background: #0ea5e9;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+
+        /* Specific Level Colors */
+        .level-novice { background-color: #48bb78; color: #1a202c;} 
+        .level-adept { background-color: #f6e05e; color: #1a202c;}  
+        .level-boss { background-color: #e53e3e; color: #1a202c;}   
+
+        /* Quiz Option Styling (Always fixed light/dark for max contrast) */
+        .quiz-option {
+            background-color: #f3f4f6; 
+            color: #1f2937; 
+            border-radius: 0.75rem;
+            padding: 1.5rem; 
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+            font-size: 1.125rem; 
+        }
+
+        .quiz-option:hover {
+            background-color: #22d3ee; 
+            color: #1f2937; 
+        }
+        
+        /* Locked styles for correct/incorrect answers */
+        .quiz-option.correct {
+            background-color: #48bb78; 
+            color: #ffffff; 
+        }
+
+        .quiz-option.incorrect {
+            background-color: #e53e3e; 
+            color: #ffffff;
+        }
+
+        /* Progress and Class Button Styles (unchanged) */
+        .progress-bar-container { background-color: #4a5568; border-radius: 9999px; height: 0.75rem; margin-top: 1rem; overflow: hidden; }
+        .progress-bar { background-color: #48bb78; height: 100%; transition: width 0.3s ease-in-out; }
+        .class-button-group { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; border-radius: 0.75rem; overflow: hidden; border: 1px solid #4a5568; }
+        .class-button { background-color: #ffffff; color: #1f2937; padding: 0.75rem 0.5rem; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s; border-radius: 0; }
+        .class-button:hover { transform: translateY(-2px); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4); z-index: 10; }
+        .class-button.selected { background-color: #2563eb; color: #ffffff; transform: none !important; box-shadow: none !important; }
+        
+        /* Responsive adjustments for class buttons and levels */
+        @media (max-width: 640px) {
+            .class-button-group { grid-template-columns: repeat(4, 1fr); }
+            .class-button { font-size: 0.875rem; padding: 0.5rem 0.25rem; }
+            .level-button { width: 6rem; height: 6rem; font-size: 1rem; }
+            .class-button-group > button { border-radius: 0 !important; }
+            .class-button-group > button:nth-child(1) { border-top-left-radius: 0.75rem !important; }
+            .class-button-group > button:nth-child(4) { border-top-right-radius: 0.75rem !important; }
+            .class-button-group > button:nth-child(9) { border-bottom-left-radius: 0.75rem !important; }
+            .class-button-group > button:nth-child(12) { border-bottom-right-radius: 0.75rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Main App Container -->
+<div id="app" class="main-layout">
+    <!-- Content will be rendered here by JavaScript -->
+</div>
+
+<!-- Settings Icon (Universal for all views) - Star Shape -->
+<button class="settings-icon" onclick="toggleSettingsModal()">
+    <svg class="w-full h-full" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+    </svg>
+</button>
+
+<!-- Settings Modal Container (Hidden by default) -->
+<div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-2xl font-bold">Settings</h3>
+            <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <div class="mb-6">
+            <h4 class="text-lg font-semibold mb-2">Theme Mode</h4>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm font-medium">Dark</span>
+                <label for="themeToggle" class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" value="" id="themeToggle" class="sr-only peer" onchange="toggleDarkMode()">
+                    <div class="w-11 h-6 bg-gray-400 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+                <span class="text-sm font-medium">Light</span>
+            </div>
+        </div>
+
+        <!-- Brightness Slider (Min changed to 0.01) -->
+        <div class="mb-4">
+            <h4 class="text-lg font-semibold mb-2">Brightness (<span id="brightnessValue">100</span>%)</h4>
+            <input type="range" min="0.01" max="1.5" step="0.01" value="1.0" id="brightnessSlider" 
+                   class="smooth-range-slider"
+                   oninput="adjustBrightness(this.value)">
+        </div>
+
+        <button onclick="toggleSettingsModal()" class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg transition-colors">
+            Close
+        </button>
+    </div>
+</div>
+
+<script>
+    const app = document.getElementById('app');
+    
+    // --- New State for Settings ---
+    let isDarkMode = true; // Default to dark mode
+    let brightness = 1.0; 
+    let isModalOpen = false;
+
+    // --- Core App State ---
+    let currentLevel = null;
+    let currentQuiz = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userName = '';
+    let userClass = '';
+
+    // Timer variables
+    let timerValue = 15;
+    const timeLimit = 15;
+    let timerInterval = null;
+
+    // --- Settings Logic ---
+
+    const applyTheme = () => {
+        const body = document.body;
+        if (isDarkMode) {
+            body.classList.remove('light-mode');
+        } else {
+            body.classList.add('light-mode');
+        }
+        // Ensure the slider value reflects the current brightness state
+        document.getElementById('brightnessSlider').value = brightness;
+        // Update the percentage display
+        document.getElementById('brightnessValue').textContent = Math.round(brightness * 100);
+        document.getElementById('themeToggle').checked = !isDarkMode; // Checkbox state reflects light mode
+    };
+
+    const toggleDarkMode = () => {
+        isDarkMode = !isDarkMode;
+        applyTheme();
+    };
+
+    const adjustBrightness = (value) => {
+        brightness = parseFloat(value);
+        document.documentElement.style.setProperty('--brightness', brightness);
+        document.getElementById('brightnessValue').textContent = Math.round(brightness * 100);
+    };
+
+    const toggleSettingsModal = () => {
+        const modal = document.getElementById('settingsModal');
+        isModalOpen = !isModalOpen;
+        modal.classList.toggle('hidden', !isModalOpen);
+
+        if (isModalOpen) {
+            // Ensure settings controls reflect current state when modal opens
+            applyTheme(); 
+        }
+    };
+    
+    // --- Quiz Data (Unchanged) ---
+    const quizData = {
+        'Novice': [
+            { question: 'What is the capital of France?', options: ['Berlin', 'Madrid', 'Paris', 'Rome'], answer: 'Paris' },
+            { question: 'What is 2 + 2?', options: ['3', '4', '5', '6'], answer: '4' },
+            { question: 'What planet is known as the Red Planet?', options: ['Earth', 'Mars', 'Jupiter', 'Saturn'], answer: 'Mars' },
+            { question: 'What is the largest ocean?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], answer: 'Pacific' },
+            { question: 'What is the chemical symbol for water?', options: ['O2', 'H2O', 'CO2', 'NaCl'], answer: 'H2O' },
+            { question: 'Which animal is known as the "King of the Jungle"?', options: ['Tiger', 'Lion', 'Bear', 'Elephant'], answer: 'Lion' },
+        ],
+        'Adept': [
+            { question: 'What is the square root of 81?', options: ['7', '8', '9', '10'], answer: '9' },
+            { question: 'Which country is famous for the Great Wall?', options: ['India', 'China', 'Japan', 'Egypt'], answer: 'China' },
+            { question: 'What is the capital of Japan?', options: ['Beijing', 'Seoul', 'Tokyo', 'Bangkok'], answer: 'Tokyo' },
+            { question: 'Who was the first person to walk on the moon?', options: ['Yuri Gagarin', 'Buzz Aldrin', 'Neil Armstrong', 'Michael Collins'], answer: 'Neil Armstrong' },
+            { question: 'What is the boiling point of water in Celsius?', options: ['0°C', '50°C', '100°C', '212°C'], answer: '100°C' },
+            { question: 'What is the main language spoken in Brazil?', options: ['Spanish', 'French', 'Portuguese', 'English'], answer: 'Portuguese' },
+        ],
+        'BOSS': [
+            { question: 'What is the primary function of a plants roots?', options: ['Photosynthesis', 'Absorption of water and nutrients', 'Reproduction', 'Structural support'], answer: 'Absorption of water and nutrients' },
+            { question: 'Which famous scientist developed the theory of relativity?', options: ['Isaac Newton', 'Galileo Galilei', 'Albert Einstein', 'Stephen Hawking'], answer: 'Albert Einstein' },
+            { question: 'What are the three states of matter?', options: ['Solid, Liquid, Gas', 'Heat, Light, Sound', 'Energy, Mass, Volume', 'Proton, Neutron, Electron'], answer: 'Solid, Liquid, Gas' },
+            { question: 'In what year did World War II end?', options: ['1942', '1945', '1948', '1950'], answer: '1945' },
+            { question: 'What is the hardest natural substance on Earth?', options: ['Gold', 'Iron', 'Quartz', 'Diamond'], answer: 'Diamond' },
+            { question: 'What is the unit of electric current?', options: ['Volt', 'Ohm', 'Ampere', 'Watt'], answer: 'Ampere' },
+        ],
+    };
+
+    const classes = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
+    
+    // --- Timer Logic (Unchanged) ---
+    const startTimer = () => {
+        timerValue = timeLimit;
+        clearInterval(timerInterval);
+        const timerElement = document.getElementById('timer');
+        if (timerElement) {
+            timerElement.textContent = `Time left: ${timerValue}s`;
+        }
+
+        timerInterval = setInterval(() => {
+            timerValue--;
+            if (timerElement) {
+                timerElement.textContent = `Time left: ${timerValue}s`;
+            }
+            if (timerValue <= 0) {
+                clearInterval(timerInterval);
+                handleAnswer(null); // Time's up, incorrect answer
+            }
+        }, 1000);
+    };
+
+    const stopTimer = () => {
+        clearInterval(timerInterval);
+    };
+    
+    // --- Screen Render Functions (Updated to use new CSS variables) ---
+
+    const renderDetailsScreen = () => {
+        app.innerHTML = `
+            <div class="quiz-card flex flex-col items-center text-center">
+                <div class="flex items-center justify-center p-4">
+                    <!-- Title font changed to IMPACT (Anton class) -->
+                    <span class="text-4xl font-extrabold text-white font-impact">Cortex</span>
+                    <span class="text-4xl font-extrabold text-cyan-400 font-impact">Quizzes</span>
+                </div>
+                <p class="text-gray-400 mt-2 mb-8 text-lg" style="color: var(--text-secondary);">Enter your details to begin your quiz adventure!</p>
+                <div class="w-full flex flex-col gap-4">
+                    <input id="userName" type="text" placeholder="Enter your name" class="w-full bg-gray-700 text-white placeholder-gray-400 p-4 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-400" style="background-color: var(--bg-button-back); color: var(--text-primary);">
+                    <div class="flex flex-col gap-2 mt-2">
+                        <p class="text-lg font-semibold" style="color: var(--text-primary);">Select your class:</p>
+                        <!-- Two-row connected button style with hover effect -->
+                        <div class="class-button-group">
+                            ${classes.map(cls => `
+                                <button class="class-button" data-class="${cls}" onclick="selectClass('${cls}')">${cls}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <!-- Button text is 'Proceed' -->
+                    <button id="startButton" class="bg-gray-500 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform transform" onclick="handleStartQuiz()" disabled>
+                        Proceed
+                    </button>
+                </div>
+            </div>
+        `;
+    };
+
+    const selectClass = (cls) => {
+        userClass = cls;
+        const buttons = document.querySelectorAll('.class-button');
+        buttons.forEach(button => {
+            if (button.dataset.class === cls) {
+                button.classList.add('selected');
+            } else {
+                button.classList.remove('selected');
+            }
+        });
+        document.getElementById('startButton').disabled = false;
+        document.getElementById('startButton').classList.remove('bg-gray-500');
+        document.getElementById('startButton').classList.add('bg-blue-600', 'hover:bg-blue-700', 'hover:scale-105');
+    };
+
+    const handleStartQuiz = () => {
+        const nameInput = document.getElementById('userName');
+        userName = nameInput.value || 'Player';
+        renderHomeScreen();
+    };
+
+    const renderHomeScreen = () => {
+        app.innerHTML = `
+            <div class="back-button-container hidden md:block">
+                <button class="back-button" onclick="renderDetailsScreen()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back
+                </button>
+            </div>
+            <div class="quiz-card flex flex-col items-center text-center">
+                <div class="back-button-container-mobile block md:hidden mb-4">
+                    <button class="back-button" onclick="renderDetailsScreen()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Back
+                    </button>
+                </div>
+                <div class="flex items-center justify-center p-4">
+                    <!-- Title font changed to IMPACT (Anton class) -->
+                    <span class="text-4xl font-extrabold text-white font-impact">Cortex</span>
+                    <span class="text-4xl font-extrabold text-cyan-400 font-impact">Quizzes</span>
+                </div>
+                <p class="mt-2 mb-8 text-lg" style="color: var(--text-secondary);">Welcome, ${userName}! Select a level to begin.</p>
+                <h2 class="text-2xl font-bold mb-6" style="color: var(--text-primary);">Select a Level</h2>
+                <div class="grid grid-cols-3 gap-6">
+                    <!-- Novice Button (Green) -->
+                    <button class="level-button level-novice" onclick="selectLevel('Novice')">
+                        Novice
+                    </button>
+                    <!-- Adept Button (Yellow) -->
+                    <button class="level-button level-adept" onclick="selectLevel('Adept')">
+                        Adept
+                    </button>
+                    <!-- BOSS Button (Red) -->
+                    <button class="level-button level-boss" onclick="selectLevel('BOSS')">
+                        BOSS
+                    </button>
+                </div>
+            </div>
+        `;
+    };
+
+    const selectLevel = (level) => {
+        currentLevel = level;
+        currentQuiz = quizData[level];
+        currentQuestionIndex = 0;
+        score = 0;
+        renderQuizScreen();
+    };
+
+    const renderQuizScreen = () => {
+        if (currentQuestionIndex >= currentQuiz.length) {
+            stopTimer();
+            renderResultScreen();
+            return;
+        }
+
+        const question = currentQuiz[currentQuestionIndex];
+        const progress = (currentQuestionIndex / currentQuiz.length) * 100;
+
+        app.innerHTML = `
+            <div class="back-button-container hidden md:block">
+                <button class="back-button" onclick="renderHomeScreen()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back
+                </button>
+            </div>
+            <div class="quiz-card flex flex-col">
+                <div class="back-button-container-mobile block md:hidden mb-4">
+                    <button class="back-button" onclick="renderHomeScreen()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Back
+                    </button>
+                </div>
+                <div>
+                    <p class="text-sm mb-2" style="color: var(--text-secondary);">Question ${currentQuestionIndex + 1} of ${currentQuiz.length} (${currentLevel})</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="w-full text-center mt-4">
+                        <!-- Timer font changed to IMPACT (Anton class) -->
+                        <p id="timer" class="text-2xl font-bold text-red-400 font-impact"></p>
+                    </div>
+                    <h2 class="text-2xl font-bold mt-4 mb-8" style="color: var(--text-primary);">${question.question}</h2>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mt-auto">
+                    ${question.options.map(option => `
+                        <button class="quiz-option font-semibold" onclick="handleAnswer('${option}')">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        startTimer();
+    };
+
+    const handleAnswer = (selectedOption) => {
+        stopTimer();
+        const question = currentQuiz[currentQuestionIndex];
+        const buttons = app.querySelectorAll('.quiz-option');
+
+        if (selectedOption !== null) {
+            if (selectedOption === question.answer) {
+                score++;
+                buttons.forEach(button => {
+                    if (button.textContent.trim() === selectedOption) {
+                        button.classList.add('correct');
+                    }
+                    button.disabled = true;
+                });
+            } else {
+                buttons.forEach(button => {
+                    button.disabled = true;
+                    if (button.textContent.trim() === selectedOption) {
+                        button.classList.add('incorrect');
+                    }
+                    if (button.textContent.trim() === question.answer) {
+                        button.classList.add('correct');
+                    }
+                });
+            }
+        } else {
+            // This case handles a time-out (selectedOption is null)
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent.trim() === question.answer) {
+                    button.classList.add('correct');
+                }
+            });
+        }
+        
+        setTimeout(() => {
+            currentQuestionIndex++;
+            renderQuizScreen();
+        }, 1500);
+    };
+
+    const renderResultScreen = () => {
+        const totalQuestions = currentQuiz.length;
+        const percentage = (score / totalQuestions) * 100;
+        const resultMessage = percentage >= 70 ? 'Congratulations, you passed!' : 'Better luck next time!';
+
+        // Determine result display color based on level success
+        let scoreColor = 'text-red-400';
+        if (percentage >= 70) {
+            scoreColor = 'text-green-400';
+        }
+
+        app.innerHTML = `
+            <div class="back-button-container hidden md:block">
+                <button class="back-button" onclick="renderHomeScreen()">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back
+                </button>
+            </div>
+            <div class="quiz-card flex flex-col items-center text-center justify-center">
+                <div class="back-button-container-mobile block md:hidden mb-4">
+                    <button class="back-button" onclick="renderHomeScreen()">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        Back
+                    </button>
+                </div>
+                <h2 class="text-3xl font-bold mb-2" style="color: var(--text-primary);">Quiz Complete!</h2>
+                <p class="text-lg mb-1" style="color: var(--text-secondary);">Name: ${userName}</p>
+                <p class="text-lg mb-4" style="color: var(--text-secondary);">Class: ${userClass}</p>
+                <p class="text-lg mb-2" style="color: var(--text-secondary);">${currentLevel} Results:</p>
+                <!-- Score display uses the INTER font as requested in the initial theme -->
+                <p class="text-6xl font-extrabold ${scoreColor} my-4">${score}/${totalQuestions}</p>
+                <p class="text-2xl font-semibold mt-4 mb-8" style="color: var(--text-primary);">${resultMessage}</p>
+                <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform transform hover:scale-105" onclick="renderHomeScreen()">
+                    Play Again
+                </button>
+            </div>
+        `;
+    };
+    
+    // --- Initialization ---
+    window.onload = () => {
+        applyTheme(); // Apply initial theme on load
+        renderDetailsScreen();
+    };
+
+</script>
+
+</body>
+</html>
